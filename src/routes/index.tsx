@@ -8,7 +8,7 @@ import { portfolioHead } from "@/lib/portfolio-routes";
 
 export const Route = createFileRoute("/")({
   loader: () => getPublicContent(),
-  head: ({ loaderData }) => portfolioHead(loaderData.data, "about"),
+  head: ({ loaderData }) => portfolioHead(loaderData?.data ?? mergeData({}), "about"),
   component: Index,
 });
 
