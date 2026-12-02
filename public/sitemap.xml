@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nafim.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://nafim.vercel.app/links</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nafim.vercel.app/guestbook</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/projects</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://nafim.vercel.app/gaming</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/skills</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nafim.vercel.app/timeline</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/goals</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/setup</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://nafim.vercel.app/album</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/tracks</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/faq</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://nafim.vercel.app/social</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://nafim.vercel.app/now</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://nafim.vercel.app/resources</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://nafim.vercel.app/achievements</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>

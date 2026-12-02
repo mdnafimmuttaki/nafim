@@ -41,3 +41,4 @@ use the editor.
 - Live CMS preview is the public `/` route in an iframe with `?preview=1`, fed drafts via same-origin `postMessage`. Why: isolates global hotkeys/effects from the editor.
 - Runtime theme colors are injected as CSS variables by `ThemeStyle`; components use only semantic tokens/utilities from `src/styles.css`.
 - Vercel (VERCEL) and Netlify (NETLIFY) builds switch nitro to their preset in vite.config.ts; Lovable builds ignore it. Why: owner also hosts externally.
+- Public portfolio sections use distinct TanStack file routes and one shared portfolio renderer; why: each page needs a crawlable URL while keeping the persistent header and tab experience consistent.

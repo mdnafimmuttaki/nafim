@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Megaphone, WifiOff } from "lucide-react";
 import { toast } from "sonner";
-import type { SiteData, TabId } from "@/lib/content";
+import { TAB_IDS, type SiteData, type TabId } from "@/lib/content";
+import { TAB_PATHS } from "@/lib/portfolio-routes";
 import { ThemeStyle, useThemeMode } from "@/components/hud/ThemeStyle";
 import { AudioBar } from "./AudioBar";
 import { TopoCanvas } from "@/components/hud/TopoCanvas";
@@ -31,7 +33,6 @@ import {
 } from "./sections-secondary";
 import { AudioSection, GuestbookSection } from "./sections-interactive";
 
-const TAB_KEY = "hud-tab";
 const EasterEggs = lazy(() => import("@/components/hud/EasterEggs").then((module) => ({ default: module.EasterEggs })));
 
 function renderSection(id: TabId, data: SiteData): ReactNode {
@@ -88,7 +89,9 @@ function PortfolioInner({ data, preview }: { data: SiteData; preview: boolean })
   const { mode, setMode, toggleMode: toggle } = useThemeMode(data.theme, !preview);
   const backdrop = mode === "dark" && fx.background && !fx.reducedMotion ? <TopoCanvas /> : <div className="glass-backdrop" aria-hidden />;
   const tabs = useMemo(() => data.tabs.filter((t) => t.visible), [data.tabs]);
-  const [active, setActive] = useState<TabId>(tabs[0]?.id ?? "about");
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
+  const active = TAB_IDS.find((id) => TAB_PATHS[id] === pathname) ?? "about";
   const [termOpen, setTermOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [matrix, setMatrix] = useState(false);
@@ -107,35 +110,21 @@ function PortfolioInner({ data, preview }: { data: SiteData; preview: boolean })
     return () => document.documentElement.removeAttribute("data-owner-reduced-motion");
   }, [fx.reducedMotion]);
 
-  // restore tab from hash or memory
+  // Redirect legacy tab hashes to their new page URLs.
   useEffect(() => {
-    const fromHash = window.location.hash.replace("#", "") as TabId;
-    const stored = localStorage.getItem(TAB_KEY) as TabId | null;
-    const pick = [fromHash, stored].find((x) => x && tabs.some((t) => t.id === x));
-    if (pick) setActive(pick);
-    const onHash = () => {
-      const h = window.location.hash.replace("#", "") as TabId;
-      if (tabs.some((t) => t.id === h)) setActive(h);
-    };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, [tabs]);
+    if (pathname !== "/") return;
+    const hash = window.location.hash.slice(1).toLowerCase();
+    const legacyId = hash === "tracks" ? "audio" : hash;
+    const tabId = TAB_IDS.find((id) => id === legacyId);
+    if (tabId) void navigate({ to: TAB_PATHS[tabId], replace: true, hash: "" });
+  }, [pathname, navigate]);
 
-  // if the active tab becomes hidden, fall back
-  useEffect(() => {
-    if (!tabs.some((t) => t.id === active) && tabs[0]) setActive(tabs[0].id);
-  }, [tabs, active]);
-
-  const goTab = useCallback(
-    (id: string, scrollToNav = true) => {
-      if (!tabs.some((t) => t.id === id)) return;
+  const prepareTab = useCallback(
+    (id: TabId, scrollToNav = true) => {
       const from = tabs.findIndex((t) => t.id === activeRef.current);
       const to = tabs.findIndex((t) => t.id === id);
       setDir(to >= from ? "next" : "prev");
       activeRef.current = id;
-      setActive(id as TabId);
-      localStorage.setItem(TAB_KEY, id);
-      history.replaceState(null, "", `#${id}`);
       const top = navRef.current?.getBoundingClientRect().top ?? 0;
       if (scrollToNav && (top < 0 || top > window.innerHeight * 0.6)) {
         navRef.current?.scrollIntoView({ behavior: fx.reducedMotion ? "instant" : "smooth", block: "start" });
@@ -145,6 +134,16 @@ function PortfolioInner({ data, preview }: { data: SiteData; preview: boolean })
       }
     },
     [tabs, fx.reducedMotion],
+  );
+
+  const goTab = useCallback(
+    (id: string, scrollToNav = true) => {
+      const tab = tabs.find((item) => item.id === id);
+      if (!tab) return;
+      prepareTab(tab.id, scrollToNav);
+      void navigate({ to: TAB_PATHS[tab.id] });
+    },
+    [tabs, prepareTab, navigate],
   );
 
   useEffect(() => {
@@ -290,22 +289,21 @@ function PortfolioInner({ data, preview }: { data: SiteData; preview: boolean })
 
           <div ref={navRef} className="z-40 md:sticky md:top-2">
             <nav
-              role="tablist"
               aria-label="Sections"
               className="hud-card grid grid-cols-3 gap-1.5 p-1.5 sm:grid-cols-4 lg:grid-cols-8"
             >
               {tabs.map((t) => (
-                <button
+                <Link
                   key={t.id}
                   id={`tab-${t.id}`}
-                  role="tab"
-                  aria-selected={active === t.id}
+                  to={TAB_PATHS[t.id]}
+                  aria-current={active === t.id ? "page" : undefined}
                   data-active={active === t.id}
                   className="tab-pill"
-                  onClick={() => goTab(t.id)}
+                  onClick={() => prepareTab(t.id)}
                 >
                   {t.label}
-                </button>
+                </Link>
               ))}
             </nav>
           </div>
@@ -313,7 +311,6 @@ function PortfolioInner({ data, preview }: { data: SiteData; preview: boolean })
           <div
             key={active}
             id={`${active}-content`}
-            role="tabpanel"
             data-dir={dir}
             className={`animate-tab-panel min-h-[50vh] scroll-mt-20 ${active === "links" && contactArrival ? "contact-arrival" : ""}`}
           >

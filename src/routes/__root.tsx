@@ -85,6 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Md. Nafim Muttaki — Portfolio" },
       { name: "description", content: "Tactical HUD portfolio and developer dashboard of Md. Nafim Muttaki." },
       { name: "author", content: "Md. Nafim Muttaki" },
+      ...(import.meta.env["VITE_GOOGLE_SITE_VERIFICATION"]
+        ? [{ name: "google-site-verification", content: import.meta.env["VITE_GOOGLE_SITE_VERIFICATION"] }]
+        : []),
       { property: "og:title", content: "Md. Nafim Muttaki — Portfolio" },
       { property: "og:description", content: "Tactical HUD portfolio and developer dashboard of Md. Nafim Muttaki." },
       { property: "og:type", content: "website" },

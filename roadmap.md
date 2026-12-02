@@ -1,5 +1,7 @@
 # Tasks
 
+- [ ] Move portfolio sections to pathname routes, preserve the shared tab UI, add route SEO, Google verification support, and public sitemap/crawler rules.
+
 - [x] Integrate and verify the seven Easter eggs from the uploaded brief, with an owner reference list (admin sign-in/save check not performed).
 
 - [x] Add owner-controlled reduced motion in Settings & FX.
